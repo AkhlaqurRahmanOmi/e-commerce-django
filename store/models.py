@@ -2,17 +2,25 @@ from django.db import models
 
 # Create your models here.
 
+class Promotion (models.Model):
+    description = models.CharField(max_length=255)
+    discount = models.FloatField()
+    # products it's only when we use
+
 class Product (models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField()
+    slug = models.SlugField()
     price = models.DecimalField(max_digits=5, decimal_places=3)
     inventory = models.IntegerField()
     last_update= models.DateTimeField(auto_now=True)
     collection = models.ForeignKey("Collection",on_delete=models.PROTECT)
+    # promotions = models.ManyToManyField(Promotion, related_name='products')
+    promotions = models.ManyToManyField(Promotion)
 
 
 class Customer (models.Model):
-    firstName = models.CharField(max_length=100)
+    givenName = models.CharField(max_length=100)
     lastName = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
     phone = models.CharField(max_length=12)
@@ -26,6 +34,11 @@ class Customer (models.Model):
         (MEMBERSHIP_GOLD, 'Gold'),
     ]
     membership = models.CharField(max_length=1,choices=MEMBERSHIP_CHOICE,default=MEMBERSHIP_BRONZE)
+    # class Meta:
+    #     db_table = 'store_customers'
+    #     indexes = [
+    #         models.Index(fields=['lastName', 'firstName'])
+    #     ]
 
 class Order (models.Model):
     placed_at = models.DateTimeField(auto_now_add=True)
@@ -56,6 +69,7 @@ class CartItem(models.Model):
 class Adress(models.Model):
     street = models.CharField(max_length=255)
     city = models.CharField(max_length=100)
+    zipCode= models.CharField(max_length=20, null=True)
     # customer = models.OneToOneField(
     #     Customer, on_delete=models.CASCADE,primary_key=True
     # ) # one-to-one relation and for the primary_key=true the one customer can only have one adress
@@ -63,3 +77,4 @@ class Adress(models.Model):
 
 class Collection(models.Model):
     title = models.CharField(max_length=255)
+    feature_product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, related_name='+')
